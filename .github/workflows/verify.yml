@@ -1,0 +1,54 @@
+name: Verify free demo stack
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    # Standard public-repository runners are free. Private forks skip this job.
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: districtx-ci-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 3s --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: districtx-ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - run: mvn -B -ntp -f backend/pom.xml verify
+      - run: npm ci && npm run build
+        working-directory: frontend
+      - run: python3 scripts/test_all.py
+      - name: Validate container configuration
+        run: |
+          ./scripts/init-env.sh
+          docker compose -f compose.full.yml config --quiet
+      - name: Exercise packaged stack
+        run: |
+          docker compose -f compose.full.yml up --build -d --wait
+          curl --fail http://127.0.0.1:8088/api/v1/health
+          curl --fail http://127.0.0.1:8088/bookings | grep 'id="root"'
+      - name: Stop test containers
+        if: always()
+        run: docker compose -f compose.full.yml down --volumes
