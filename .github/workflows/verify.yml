@@ -9,7 +9,8 @@ jobs:
   verify:
     # Standard public-repository runners are free. Private forks skip this job.
     if: github.event.repository.private == false
-    runs-on: ubuntu-latest
+    # The pinned Playwright browser supports Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     services:
       postgres:
@@ -34,8 +35,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Install PostgreSQL client
-        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Install PostgreSQL 17 client for backup and restore
+        run: |
+          if ! test -x /usr/lib/postgresql/17/bin/pg_dump; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-common
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+            sudo apt-get install -y postgresql-client-17
+          fi
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
       - run: mvn -B -ntp -f backend/pom.xml verify
       - run: npm ci && npm run build
         working-directory: frontend
@@ -46,6 +54,7 @@ jobs:
       - name: Exercise customer, manager and administrator journeys
         run: python3 scripts/test_browser.py
       - name: Validate container configuration
+        id: compose_config
         run: |
           ./scripts/init-env.sh
           docker compose -f compose.full.yml config --quiet
@@ -55,5 +64,5 @@ jobs:
           curl --fail http://127.0.0.1:8088/api/v1/health
           curl --fail http://127.0.0.1:8088/bookings | grep 'id="root"'
       - name: Stop test containers
-        if: always()
+        if: always() && steps.compose_config.outcome == 'success'
         run: docker compose -f compose.full.yml down --volumes
