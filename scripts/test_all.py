@@ -6,7 +6,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 SUITES = ('identity', 'cinema', 'events', 'reservations', 'cinema_media',
-          'directory_gallery', 'activities', 'inventory_updates', 'checkout', 'operations', 'multi_instance')
+          'directory_gallery', 'activities', 'inventory_updates', 'checkout', 'operations', 'multi_instance',
+          'waitlist', 'personalization', 'reports')
 for suite in SUITES:
     print('Running ' + suite, flush=True)
     subprocess.run([sys.executable, str(ROOT / ('test_' + suite + '.py'))], check=True)

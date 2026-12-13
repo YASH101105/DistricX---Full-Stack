@@ -15,7 +15,7 @@ docker compose -f compose.full.yml up --build -d --wait
 
 Open http://127.0.0.1:8088. The full stack uses separate named volumes, keeps database/API ports internal, and proxies API and SSE through Nginx. Only the browser port binds to localhost. `WEB_PORT` overrides 8088. Read development verification mail privately with `docker compose -f compose.full.yml exec api sh`, then inspect `/data/mail`; notifications live in `/data/notifications`. Do not publish these folders.
 
-`docker compose -f compose.full.yml stop` preserves data. Container configuration was validated locally; full startup must pass before describing this topology as runtime verified. CI includes that check. Base images use maintained major/stable tags, not immutable digests.
+`docker compose -f compose.full.yml stop` preserves data. The initial GitHub Actions run exercised startup and verified API health and frontend fallback routing. Local development uses native PostgreSQL, Java and Vite. Base images use maintained major/stable tags, not immutable digests.
 
 ## Configuration and migrations
 
@@ -43,3 +43,7 @@ The backup script writes a private custom-format dump and refuses to overwrite a
 Public hosting has not been provisioned. Before deploying, select a verified free-only host, HTTPS termination, private PostgreSQL connectivity, durable storage and a permitted mail-delivery source. Set secure cookies, protect private files, set resource limits, and verify same-origin routing and SSE through the chosen proxy. Do not expose the supplied local HTTP compose file directly to the Internet. No provider uptime or free-tier capacity is promised.
 
 The CI workflow only runs in public repositories, uses standard Ubuntu runners and uploads no artifacts or caches. Standard public-repository runners are free under [GitHub's documented billing rules](https://docs.github.com/en/billing/concepts/product-billing/github-actions). Private forks skip the job to avoid unexpected usage charges. Image sources: [Temurin](https://hub.docker.com/_/eclipse-temurin), [Nginx](https://hub.docker.com/_/nginx).
+
+## Native HTTPS template
+
+The [Nginx example](../infrastructure/districtx-https.conf.example) serves the built frontend and proxies /api to a loopback Java API. Replace the hostname, certificate, key and static directory paths for your server. Run the packaged backend with SERVER_ADDRESS=127.0.0.1 and AUTH_SECURE_COOKIE=true. The template assumes a single TLS termination point. Configure the private environment separately and keep the document root limited to frontend/dist. Check the resulting site with nginx -t before enabling it. No production certificate, domain, server or delivery provider is included.

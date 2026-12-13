@@ -33,9 +33,9 @@ Lock all requested inventory rows in stable ID order. Under those locks, reclaim
 
 V3 implements the identity relations and constraints described in [identity and sessions](identity.md). A transaction locks the account during credential changes. Session refresh locks its individual session row. Challenge digests and normalized emails are unique, and deleting an account cascades to its private session, preference and challenge rows.
 
-## Current schema through V17
+## Current schema through V19
 
-V3 identity; V4 discovery; V5 cinema; V6 events; V7 reservations; V8 public cinema directory and owned media; V9 inventory revisions; V10 city expansion; V11 directory galleries and sourced shows; V12 activities; V13 demo checkout/refunds; V14 tickets/outbox; V15 operations/support/reviews; V16 cinema cancellation; V17 generated activity slots respect configured opening hours.
+V3 identity; V4 discovery; V5 cinema; V6 events; V7 reservations; V8 public cinema directory and owned media; V9 inventory revisions; V10 city expansion; V11 directory galleries and sourced shows; V12 activities; V13 demo checkout/refunds; V14 tickets/outbox; V15 operations/support/reviews; V16 cinema cancellation; V17 generated activity slots respect configured opening hours. V18 adds private event alerts and requires each notification to reference exactly one alert or booking. V19 adds private saved listings with a unique account and listing pair.
 
 ```mermaid
 erDiagram
@@ -44,7 +44,11 @@ erDiagram
  RESERVATION ||--o| BOOKING : confirms
  BOOKING ||--|| DEMO_TICKET : issues
  BOOKING ||--o| DEMO_REFUND : refunds
- BOOKING ||--o{ BOOKING_NOTIFICATION : notifies
+ BOOKING |o--o{ BOOKING_NOTIFICATION : notifies
+ EVENT_WAITLIST |o--o{ BOOKING_NOTIFICATION : alerts
+ ACCOUNT ||--o{ EVENT_WAITLIST : subscribes
+ ACCOUNT ||--o{ SAVED_LISTING : saves
+ LISTING ||--o{ SAVED_LISTING : references
  BOOKING_NOTIFICATION ||--|| NOTIFICATION_OUTBOX : queues
  VENUE ||--o{ SCREEN : contains
  SCREEN ||--o{ MOVIE_SHOW : schedules

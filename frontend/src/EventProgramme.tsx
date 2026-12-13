@@ -4,6 +4,7 @@ import ReservationPanel, {type Hold} from './ReservationPanel'
 import './cinema360.css'
 import {useInventoryUpdates} from './useInventoryUpdates'
 import {MapPin, Ticket} from 'lucide-react'
+import EventWaitlists from './EventWaitlists'
 
 type Session={id:number;startsAt:string;endsAt:string;opensAt:string;closesAt:string;cancelled:boolean}
 type Programme={organizer:string;rules:string;minimumAge:number;sessions:Session[]}
@@ -33,6 +34,7 @@ function TicketTiers({session}:{session:number}){
       {Array.from({length:Math.min(10,tier.remaining)},(_,i)=><option key={i+1}>{i+1}</option>)}</select></div>
       <div role="status"><span>Estimated total</span><strong>{money(tier.effectivePrice*count)}</strong></div></div>}
     <ReservationPanel scope={'event-'+session} selection={{tierId:selected||undefined,seatIds:[],quantity:count||1}} enabled={!!tier&&count>0} total={tier?tier.effectivePrice*count:0} onHold={setHold}/>
+    <EventWaitlists session={session} tiers={data.data}/>
   </div>
 }
 export default function EventProgramme({listing,startsAt,zone,venue}:{listing:number;startsAt:string;zone:string;venue:string}){

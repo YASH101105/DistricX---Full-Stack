@@ -19,4 +19,22 @@ On 11 December 2026, all 12 HTTP suites (including optional Redis) passed agains
 API_URL=http://127.0.0.1:8080 WEB_URL=http://127.0.0.1:5173 ./scripts/smoke.sh
 ```
 
-The new GitHub workflow builds, runs HTTP suites, and attempts a container smoke test on standard public-repository runners. The workflow has not yet run on GitHub. Container configuration validation passed locally; full local container startup is not yet verified. No load benchmark or hardware camera check is claimed. Earlier browser checks are recorded in progress.md; the latest full visual pass is blocked by unavailable browser controls. The generated PDF ticket was rendered with PDFBox and visually inspected after the punctuation/layout fix. First-admin bootstrap and actual private backup restoration also passed. The lazy Three.js module still produces an approximately 527 kB minified bundle warning.
+## Browser and release checks
+
+Build both applications, then run the following from the project root.
+
+```sh
+(cd frontend && npx playwright install chromium)
+python3 scripts/test_browser.py
+# Check the development server instead of the built preview
+DISTRICTX_TEST_DEV=1 python3 scripts/test_browser.py
+python3 scripts/benchmark.py
+```
+
+On 13 December 2026 the Java build passed all four JUnit tests. TypeScript and Vite built successfully with a 526.54 kB lazy Three.js bundle warning. All 15 standard HTTP suites and the optional Redis suite passed on PostgreSQL 17. The added suites cover account-specific recommendations, sold-out event alerts, shared-venue manager isolation, reporting arithmetic, local notification failure and recovery.
+
+All eight Playwright checks passed against the built frontend and again in development mode. Chromium ran four journeys at desktop and emulated Pixel 7 dimensions. The checks cover city persistence, directory gallery, filters and error recovery, registration and verification, saving and reopening a film, selecting a seat, displaying the 3D canvas, coupon checkout, QR and PDF tickets, refunds after reload, manager schedules, admin health, scoped reports and CSV export. They use a temporary local mailbox, test staff and disposable database. Emulation does not cover physical mobile hardware or camera scanning. The browser suite in CI uses the built frontend.
+
+The local read-only discovery benchmark completed 100 requests across four workers at 191.3 requests/s. Median latency was 18.9 ms, p95 was 43.3 ms and the slowest request took 67.2 ms. This is one local sample with seeded data and concurrent test activity. It says nothing about peak booking throughput or hosting capacity.
+
+The [first GitHub workflow](https://github.com/YASH101105/DistricX---Full-Stack/actions/runs/48870759037) passed all steps including packaged stack startup. See [workflow runs](https://github.com/YASH101105/DistricX---Full-Stack/actions) for later revisions.

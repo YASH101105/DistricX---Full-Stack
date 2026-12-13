@@ -40,6 +40,11 @@ jobs:
       - run: npm ci && npm run build
         working-directory: frontend
       - run: python3 scripts/test_all.py
+      - name: Install Chromium for the booking checks
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Exercise customer, manager and administrator journeys
+        run: python3 scripts/test_browser.py
       - name: Validate container configuration
         run: |
           ./scripts/init-env.sh

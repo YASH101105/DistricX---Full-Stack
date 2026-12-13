@@ -1,0 +1,5 @@
+.report-table-wrap{overflow-x:auto;border:1px solid #3c2f48;border-radius:12px;background:#1b161f}.report-table{width:100%;border-collapse:collapse;font-size:13px}.report-table th,.report-table td{text-align:left;padding:13px 15px;border-bottom:1px solid #3c2f48;white-space:nowrap}.report-table thead{color:#d4b7ff}.report-table tbody th{font-weight:500}.report-table-wrap>p{padding:0 15px}
+
+.operations>section{display:block;min-width:0;border-color:var(--line)}
+.operations .report-table-wrap{max-width:100%}
+.operations .ops-metrics{margin-top:16px}

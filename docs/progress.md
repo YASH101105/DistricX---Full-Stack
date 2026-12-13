@@ -201,3 +201,15 @@ Verification: Maven verify passed four JUnit tests; expanded checkout/ticket/out
 ## Source publication requested · 12 December 2026
 
 The owner explicitly requested pushing the current project to `YASH101105/DistricX---Full-Stack`. The existing main branch contains the repository-title README only; retain that initial commit as the parent of this source import. Pre-publication checks excluded local environments, signing keys, private mail, database backups, generated dependencies and build artifacts. Native database/backend/frontend smoke checks passed. The latest two-instance and booking-mode integration checks passed; final browser review, container runtime and hosted CI are still unverified. Publishing this source does not deploy a public site or enable real payments.
+
+# Native full-stack demo release · 13 December 2026
+
+The first published revision cd41492 passed GitHub Actions, including packaged stack startup. The native preview uses PostgreSQL 17, Java 25 and Vite with no Docker process required.
+
+Added saved experiences, account-specific recommendations, event availability alerts, booking filters and payment/refund history. Managers and administrators have daily and venue reports and CSV output. The admin health page shows delivery failures with an audited retry action. Managers can only see their own inventory even when a separate event shares their venue. V18 and V19 extend the database without changing released migrations.
+
+The [native launcher](native-run.md) starts the frontend and API together. See [waitlists](waitlists.md), [recommendations](personalization.md), [reports](reports.md) and [testing](testing.md) for behavior and reproduction. The Nginx HTTPS template requires site-specific settings before deployment.
+
+Verified Maven with four passing tests, TypeScript and Vite build, 15 standard PostgreSQL HTTP suites plus optional Redis, all eight desktop/mobile browser checks on the built frontend and development server, and the native health smoke check at API port 18103 and browser port 14176. Reviewed mobile discovery and booking screenshots and the desktop reports page. The read-only benchmark completed 100 requests and measured a 43.3 ms p95. The lazy Three.js module still triggers a size warning. See testing.md for the exact scope.
+
+This is a free demo release. Twenty cities are selectable, ten have recurring demo inventory and the cinema directory contains 46 public entries. Only verified, current records can supply real auditorium and schedule details. No live partner inventory, real payments or payouts, external notification service, production hosting or hardware camera verification is claimed. The customized HTTPS template has not been tested on a public server.

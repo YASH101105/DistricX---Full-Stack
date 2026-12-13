@@ -4,7 +4,7 @@ import subprocess,zipfile
 root=Path(__file__).resolve().parents[1]
 target=root.parent/'DistrictX-Full-Stack.zip'
 files=subprocess.check_output(['git','-C',str(root),'ls-files','-co','--exclude-standard','-z']).decode().split('\0')
-blocked={'.git','node_modules','dist','target','__pycache__','.districtx-mail','.districtx-notifications'}
+blocked={'.git','node_modules','dist','target','__pycache__','playwright-report','test-results','.districtx-mail','.districtx-notifications'}
 selected=[]
 for name in sorted(set(files)):
  if not name:continue

@@ -162,7 +162,13 @@ def main(suite=run_checks, extra_env=None):
                         time.sleep(.25)
                     else:
                         raise RuntimeError("API readiness timed out")
-                    suite(port, mail)
+                    try:
+                        suite(port, mail)
+                    except Exception:
+                        for line in (root / 'server.log').read_text().splitlines():
+                            if 'PSQLException: ERROR:' in line:
+                                print(line.split('PSQLException: ')[-1][:200])
+                        raise
                 finally:
                     app.terminate()
                     app.wait(timeout=30)

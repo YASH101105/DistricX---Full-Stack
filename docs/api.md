@@ -21,6 +21,10 @@ All application routes use `/api/v1`. The client sends `Authorization: Bearer <a
 | Customer support | `GET/POST /me/support`, `PUT /me/bookings/{id}/review` | Owner; completed booking for review |
 | Manager workspaces | `/cinema-management`, `/event-management`, `/activity-management`, `/business/bookings` | Correct role and assigned ownership |
 | Operations | `/admin/overview`, `/admin/users`, `/admin/assignments`, `/admin/audit`, `/admin/reviews`, `/support/cases` | Admin/super-admin or support scope |
+| [Saved experiences](personalization.md) | `GET /me/favourites`, `GET/POST/DELETE /me/favourites/{id}`, `GET /me/recommendations?city=delhi` | Current customer |
+| [Availability alerts](waitlists.md) | `GET/POST /me/event-waitlist`, `DELETE /me/event-waitlist/{id}` | Current customer |
+| [Reports](reports.md) | `GET /business/reports`, `GET /admin/reports` | Assigned manager inventory or administrator |
+| Local delivery | `GET /admin/health`, `GET /admin/outbox`, `POST /admin/outbox/{id}/retry` | Administrator |
 | Admission | `POST /verification/scan` | Assigned ticket verifier |
 
 Specific film/event route details remain in [cinema](cinema.md), [events](events.md), [reservations](reservations.md), [identity](identity.md) and [media](cinema-media.md). The controller DTOs are the exact executable contract.

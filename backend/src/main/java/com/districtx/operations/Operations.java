@@ -56,12 +56,8 @@ class Operations {
  @GetMapping("/api/v1/admin/organizers") List<Map<String,Object>> organizers(){return db.queryForList("select id,name,owner_id from organizer order by id");}
  @GetMapping("/api/v1/business/bookings") List<Map<String,Object>> business(@AuthenticationPrincipal Identity who){return db.queryForList("""
   select b.id,b.title,b.venue_name,b.city,b.status,b.starts_at,b.summary,b.paid_amount,b.gift_amount,b.mode
-  from booking b where exists(select 1 from cinema c join account u on u.id=c.manager_id where c.venue_id=b.venue_id and c.manager_id=? and u.role='CINEMA_MANAGER')
-   or exists(select 1 from activity_venue a join account u on u.id=a.manager_id where a.venue_id=b.venue_id and a.manager_id=? and ((a.category='DINING' and u.role='RESTAURANT_MANAGER') or (a.category='SPORTS' and u.role='SPORTS_VENUE_MANAGER')))
-   or exists(select 1 from reservation_item i join admission_tier t on t.id=i.tier_id join event_session s on s.id=t.session_id
-    join event_programme p on p.listing_id=s.listing_id join organizer o on o.id=p.organizer_id join account u on u.id=o.owner_id where i.reservation_id=b.reservation_id and o.owner_id=? and u.role='EVENT_ORGANIZER')
-  order by b.created_at desc limit 200
-  """,who.user(),who.user(),who.user());}
+  from booking b where
+  """+OperationsReports.SCOPE+" order by b.created_at desc limit 200",who.user(),who.user(),who.user());}
  record CaseInput(@NotNull UUID bookingId,@NotBlank @Size(max=120) String subject,@NotBlank @Size(max=2000) String body) {}
  @PostMapping("/api/v1/me/support") @Transactional Map<String,Object> open(@AuthenticationPrincipal Identity who,@Valid @RequestBody CaseInput input){
   if(db.queryForObject("select count(*) from booking where id=? and owner_id=?",Integer.class,input.bookingId(),who.user())!=1)throw new ResponseStatusException(HttpStatus.NOT_FOUND);

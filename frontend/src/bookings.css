@@ -1,0 +1,7 @@
+.booking-filters{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}.booking-filters button[aria-pressed=true]{background:var(--selection);color:#fff;border-color:transparent}.booking-reference{display:block;overflow-wrap:anywhere;margin-bottom:.75rem}.booking-transaction{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid #333;padding:1rem 0}.booking-transaction small{display:block;color:#b8b4c1;margin:.4rem 0}.booking-transaction>span{text-align:right}.booking-notice{padding:1rem 0;border-bottom:1px solid #333}.booking-notice button{margin-left:.7rem}.dx-bookings>section{margin:1.5rem 0}.dx-bookings .demo-checkout dl{margin:1rem 0}
+
+.dx-bookings>section,.dx-bookings article>section{display:block;border-color:var(--line)}
+.dx-bookings .booking-filters button{border:1px solid var(--line);padding:.5rem .9rem;border-radius:2rem;text-decoration:none}
+.dx-bookings .booking-filters button[aria-pressed=true]{background:var(--selection)}
+.dx-bookings article:target{outline:2px solid var(--accent);outline-offset:3px;scroll-margin-top:1rem}
+.dx-bookings img{max-width:100%;height:auto}

@@ -12,3 +12,7 @@ header a{float:right;color:var(--accent);font-size:1rem;font-weight:600;letter-s
 
 .dx-secondary-head{display:flex;align-items:center;justify-content:space-between;background:var(--surface);color:var(--ink);border-bottom:1px solid var(--line);padding-inline:4.5%}
 .dx-secondary-head a{float:none;margin:0;color:inherit}.dx-secondary-head .dx-home-link{text-decoration:none;font-size:34px;font-weight:900;line-height:1;letter-spacing:-2.8px}.dx-home-link span{font-style:italic}
+
+a{color:var(--accent)}.dx-secondary-head nav{display:flex;align-items:center;gap:.75rem;letter-spacing:normal;font-size:.9rem}
+.dx-secondary-head nav a{font-size:.9rem}
+.dx-footer{flex-wrap:wrap;gap:.8rem}

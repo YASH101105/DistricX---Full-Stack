@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { ArrowRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, CircleUserRound, Clapperboard, ConciergeBell, Ticket, Volleyball, Guitar, CircleDot, Salad, Trophy, MapPin, Search, SlidersHorizontal, X } from 'lucide-react'
+import {FavouriteButton} from './SavedExperiences'
 import EventProgramme from './EventProgramme'
 import MovieProgramme from './MovieProgramme'
 import CinemaDirectory from './CinemaDirectory'
@@ -144,7 +145,7 @@ function Guide() {
     </button>)}</div>}
     {(page>0||results.data?.hasMore)&&<div className="dx-pager"><button disabled={!page} onClick={()=>setPage(page-1)}>Previous</button><span>Page {page+1}</span>
       <button disabled={!results.data?.hasMore} onClick={()=>setPage(page+1)}>Next</button></div>}
-    </main><footer className="dx-wrap dx-footer"><span>DistrictX · Demo catalogue</span><a href="/status">Service status</a></footer>
+    </main><footer className="dx-wrap dx-footer"><span>DistrictX · Demo catalogue</span><a href="/saved">Saved & for you</a><a href="/bookings">My bookings</a><a href="/status">Service status</a></footer>
     {panel==='city'&&<Modal title="Choose your city" onClose={()=>setPanel(null)}><div className="dx-city-list">{options.data?.cities.map(c=><button key={c.code} onClick={()=>chooseCity(c.code)}>{c.label}{city===c.code&&<Check size={17}/>}</button>)}</div></Modal>}
     {panel==='filter'&&<Modal title="Filter experiences" onClose={()=>setPanel(null)}><form className="dx-fields" onSubmit={e=>{e.preventDefault();setFilters(draft);setPage(0);setPanel(null)}}>
       <label>Date<input type="date" value={draft.date} onChange={e=>setDraft({...draft,date:e.target.value})}/></label>
@@ -159,7 +160,7 @@ function Guide() {
       {geoError&&<p role="status">{geoError}</p>}<div className="dx-actions"><button type="button" onClick={()=>setDraft(emptyFilters)}>Reset</button><button className="dx-primary">Apply filters</button></div>
     </form></Modal>}
     {detail&&<Modal title={detail.title} onClose={()=>setDetail(null)}><img className="dx-detail-img" src={'/photos/'+detail.photo+'.jpg'} alt=""/>
-      <p className="dx-detail-genre">{detail.genre} · {detail.language}</p><p>{detail.description}</p>
+      <p className="dx-detail-genre">{detail.genre} · {detail.language}</p><p>{detail.description}</p><FavouriteButton key={detail.id} listingId={detail.id}/>
       {detail.category==='MOVIES'?<MovieProgramme listing={detail.id} initialDate={filters.date} title={detail.title} photo={'/photos/'+detail.photo+'.jpg'}/>:detail.category==='EVENTS'?<EventProgramme listing={detail.id} startsAt={detail.startsAt} zone={detail.timeZone} venue={detail.venue+' · '+detail.area+', '+detail.city}/>:detail.category==='DINING'||detail.category==='SPORTS'?<ActivityProgramme listing={detail.id}/>:<><p className="dx-detail-line"><CalendarDays size={17}/>{formatDate(detail,true)} IST</p>
       <p className="dx-detail-line"><MapPin size={17}/>{detail.venue} · {detail.area}, {detail.city}</p>
       <p>Hosted by {detail.host}</p></>}<div className="dx-detail-foot"><strong>{detail.category==='MOVIES'?'Demo cinema':price(detail)}</strong><span>Demo listing · discovery preview</span></div>

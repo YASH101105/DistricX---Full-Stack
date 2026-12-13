@@ -39,6 +39,17 @@ function ServiceStatus() {
     <button disabled={state === 'checking'} onClick={() => { setState('checking'); setAttempt(n => n + 1) }}>Check again</button></section>
     </main></>
 }
-if (location.pathname === '/status') document.title = 'DistrictX · Service status'
-if (location.pathname === '/account') document.title = 'DistrictX · Account'
-createRoot(document.getElementById('root')!).render(location.pathname==='/account'?<Account/>:location.pathname==='/status'?<ServiceStatus />:<Suspense fallback={<p role="status">Loading discovery…</p>}>{location.pathname==='/business'?<Business/>:location.pathname==='/operations'?<Operations/>:location.pathname==='/verify-ticket'?<Verifier/>:location.pathname==='/bookings'?<Bookings/>:location.pathname==='/cinema-manager'?<CinemaMediaManager/>:<Discovery/>}</Suspense>)
+const Saved=lazy(()=>import('./SavedExperiences'))
+const Reports=lazy(()=>import('./Reports'))
+function NotFound(){
+  return <main><p className="eyebrow">DistrictX · 404</p><h1>Page not found</h1><a href="/">Explore your city</a></main>
+}
+const routes:Record<string,[string,React.ComponentType]>={
+  '/':['Explore',Discovery], '/account':['Account',Account], '/status':['Service status',ServiceStatus],
+  '/business':['Business',Business], '/operations':['Admin and support',Operations],
+  '/verify-ticket':['Ticket verification',Verifier], '/bookings':['My bookings',Bookings],
+  '/cinema-manager':['Cinema media',CinemaMediaManager], '/saved':['Your picks',Saved], '/reports':['Reports',Reports]
+}
+const [title,Page]=routes[location.pathname.replace(/\/+$/,'')||'/']??['Page not found',NotFound]
+document.title='DistrictX · '+title
+createRoot(document.getElementById('root')!).render(<Suspense fallback={<p role="status">Loading…</p>}><Page/></Suspense>)

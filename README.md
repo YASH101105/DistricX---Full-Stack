@@ -6,67 +6,18 @@ There are 20 selectable cities, 46 sourced public cinema directory entries, and 
 
 ![DistrictX discovery homepage](docs/dark-discovery.jpg)
 
-## Run locally
+## Run without Docker
 
-Install JDK 25, Maven, Node 24, npm and PostgreSQL 17 or Docker Compose. Run the commands below from this repository. On a Homebrew Mac with several JDKs, select Java 25 first.
-
-```sh
-export JAVA_HOME="$(brew --prefix openjdk@25)/libexec/openjdk.jdk/Contents/Home"
-export PATH="$JAVA_HOME/bin:$PATH"
-mvn --version
-```
-
-Create the local configuration once. The initializer uses Python 3 to generate a database password and a 256-bit signing key in a private, Git-ignored file. It also upgrades an existing M1 configuration.
-
-```sh
-./scripts/init-env.sh
-set -a
-. ./.env
-set +a
-```
-
-Choose one database setup. With Docker running and port 5432 free, run:
-
-```sh
-docker compose up -d --wait postgres
-```
-
-For native PostgreSQL, start your local PostgreSQL 17 server and run the following once as a local PostgreSQL administrator. The psql variable is quoted as a SQL literal and reads the generated password from the environment.
-
-```sh
-psql -X -v ON_ERROR_STOP=1 -d postgres <<'SQL'
-\getenv dx_password DB_PASSWORD
-CREATE ROLE districtx LOGIN PASSWORD :'dx_password';
-CREATE DATABASE districtx OWNER districtx;
-SQL
-```
-
-In the shell that loaded the environment, build and start the API:
+Use JDK 25, Maven, Node 24, npm, Python 3.9+ and PostgreSQL 17. Follow the [native setup guide](docs/native-run.md) once to create a private configuration and local database. Run from the project root.
 
 ```sh
 mvn -f backend/pom.xml verify
-java -Xmx256m -jar backend/target/districtx-api-0.1.0.jar
+npm --prefix frontend ci
+npm --prefix frontend run build
+python3 scripts/run_native.py
 ```
 
-In a second terminal, build and start the browser app:
-
-```sh
-cd frontend
-npm ci
-npm run build
-npm run dev
-```
-
-Open [DistrictX locally](http://localhost:5173). In a third terminal at the repository root, check the running application and inspect the migrated data:
-
-```sh
-./scripts/smoke.sh
-psql -h 127.0.0.1 -U districtx -d districtx -W \
-  -c 'select version, description, success from flyway_schema_history order by installed_rank' \
-  -c 'select name, time_zone from city order by name'
-```
-
-Use Ctrl-C in each application terminal to stop it. For the Compose path, `docker compose stop postgres` preserves the data volume.
+Open [DistrictX](http://127.0.0.1:8088) using the port printed by the launcher. The default API health page is [here](http://127.0.0.1:8080/api/v1/health). Press Ctrl-C to stop the frontend and API together. PostgreSQL stays running.
 
 ## Repository guide
 
@@ -84,6 +35,9 @@ The Spring Boot 4.2.0 parent manages the runtime dependency set. The packaged ap
 
 ## Implemented workflows
 
+- Private favourites, city-filtered recommendations and reasons for each suggestion at `/saved`.
+- Event availability alerts, booking filters, payment history and refund history at `/bookings`.
+- Scoped daily and venue reports, CSV exports and an administrator delivery dashboard at `/reports`.
 - Verified accounts, password recovery, rotating sessions, role and ownership checks.
 - City/category discovery, filtering and search; separate sourced cinema directory and attributed galleries.
 - Cinema seats and interactive 3D preview, event ticket tiers, dining tables and sports slots.
@@ -114,6 +68,9 @@ mvn -f backend/pom.xml verify
 (cd frontend && npm ci && npm run build)
 # Requires a local PostgreSQL role permitted to create disposable databases:
 python3 scripts/test_all.py
+(cd frontend && npx playwright install chromium)
+python3 scripts/test_browser.py
+# Packaging uses the checked-out Git repository.
 python3 scripts/package_source.py
 ```
 
@@ -123,4 +80,4 @@ The ZIP is a source snapshot next to the repository. Re-run packaging after edit
 
 The core runs without third-party API keys or subscriptions. Native PostgreSQL is the reference setup; [local containers](docs/deployment.md) are optional. No paid host or real payment gateway is enabled.
 
-This is a functioning full-stack DEMO, not a commercial ticket seller. Live cinema schedules, authorized partner booking, payouts, external email/SMS/push, comprehensive auditorium photos and verified real tours are not connected. Available photos retain source/license attribution. The procedural 3D auditorium is a preview, not a scanned real auditorium. Broader production features, load certification and final visual review remain listed in the progress report. A public live URL has not been deployed.
+This is a functioning full-stack DEMO, not a commercial ticket seller. Live cinema schedules, authorized partner booking, payouts, external email/SMS/push, comprehensive auditorium photos and verified real tours are not connected. Available photos retain source/license attribution. The procedural 3D auditorium is a preview, not a scanned real auditorium. See [verification results](docs/testing.md) for browser coverage and benchmark limitations. A public live URL has not been deployed.
